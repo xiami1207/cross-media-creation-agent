@@ -1,0 +1,311 @@
+# OpenSpec 与 GitHub 协作写作手册
+
+第一次加入这个项目，可以跟着本手册完成一轮协作。你会从一句产品想法开始，把它写到正确的 OpenSpec 文档里，检查草稿，开分支，把它推到 GitHub，请同伴审阅。中途发现写错了，也能按改动所处的阶段恢复。
+
+贯穿手册的例子是**细化灵感库的「看展拍照说一句」**。项目的其他模块也可以照同样的流程协作。
+
+## 1 第一次打开项目
+
+### 在 Agent 里开始
+
+已经拿到项目文件夹时，在 Agent 里打开包含 `AGENTS.md`、`README.md` 和 `openspec/` 的那一层。需要从 GitHub 下载时，先按下节克隆。支持仓库 `AGENTS.md` 的工具会从中加载项目规则。使用其他工具时，可以直接让它读两个文件。 [Codex 的 AGENTS.md 指南](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+
+下面这段可以作为发给 Agent 的第一句话。
+
+> 我第一次在这个项目里协作。我想细化看展拍照和录音。请先读 `AGENTS.md` 和 `docs/writing-workflow.md`，检查我是否已经打开正确的文件夹。先告诉我当前适合做的一小步，用中文解释成功后会看到什么。
+
+你也可以随时说「这步请你替我做，然后解释结果」或「先让我自己试一遍」。登录 GitHub 时，在自己的浏览器完成账号授权。
+
+### 看懂五个词
+
+| 词 | 在这次协作里是什么意思 |
+|---|---|
+| **仓库** | 项目文件和版本历史。本地有一份，GitHub 有一份。 |
+| **分支** | 从某个版本开出来的独立工作线。本项目用 `main` 作共同基线。 |
+| **提交（commit）** | 把选好的修改存成一次带说明的本地版本。 |
+| **推送（push）** | 把本地已经提交的版本送到 GitHub 的某个分支。 |
+| **拉取请求（PR）** | 请求把工作分支合到共同分支。双方可以在网页里查看逐行差异和留言。 |
+
+### 检查工具和权限
+
+Git 用来保存版本，Node.js 和 npm 用来安装这里演示的 OpenSpec CLI，`gh` 是可选的 GitHub 命令行工具。打开终端，按当前需要逐条运行下面的命令。Windows 可以使用 PowerShell 或 Git Bash。命令找不到时，把命令和报错交给 Agent，让它按你的操作系统指导安装。 [Git 下载](https://git-scm.com/downloads) · [Node.js 下载](https://nodejs.org/en/download) · [GitHub CLI 安装说明](https://github.com/cli/cli#installation)
+
+```text
+git --version
+node --version
+npm --version
+openspec --version
+gh --version
+```
+
+手册以项目已校验的 **OpenSpec 1.3.1** 为例。若需要安装，建议使用 Node.js 22.20 或更新版本，并运行以下命令。安装后重新打开终端，确认 `openspec --version` 能输出版本。 [OpenSpec 官方说明](https://github.com/Fission-AI/OpenSpec)
+
+```text
+npm install -g @fission-ai/openspec@1.3.1
+openspec --version
+```
+
+本项目的 GitHub 仓库是公开的，任何人都可以看。要把分支推到项目仓库，先登录自己的 GitHub 账号并接受维护者的协作者邀请。维护者如果希望你通过 Fork 协作，可以按第 7 节操作。 [项目仓库](https://github.com/york-zhouuu/cross-media-creation-agent) · [GitHub 邀请协作者说明](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository)
+
+### 从 GitHub 克隆项目
+
+在准备放项目的目录运行下面两条命令。第一条下载带版本历史的项目，第二条进入它。已经有这个仓库的本地副本时，直接打开已有文件夹。 [GitHub 克隆指南](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)
+
+```text
+git clone https://github.com/york-zhouuu/cross-media-creation-agent.git
+cd cross-media-creation-agent
+```
+
+打开项目后检查当前目录和远端。`git status --short --branch` 的第一行会告诉你所在分支，`git remote -v` 会列出 `origin` 指向的远端。`origin` 是本地为克隆来源起的名字。 [GitHub 克隆指南](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)
+
+```text
+git status --short --branch
+git remote -v
+```
+
+使用 HTTPS 克隆时，可以通过 GitHub CLI 在浏览器登录，然后让 Git 使用已登录的凭据。先运行登录命令，按浏览器提示用自己的账号授权，再设置 Git 并查状态。仓库已有能用的 SSH 推送时，可以沿用它。 [GitHub CLI 登录](https://cli.github.com/manual/gh_auth_login) · [配置 Git 凭据](https://cli.github.com/manual/gh_auth_setup-git)
+
+```text
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git --hostname github.com
+gh auth status --hostname github.com
+```
+
+初次在本仓库提交时，Git 需要知道提交署名。把下面两项引号里的示例换成你的姓名和邮箱。公开仓库可以使用 GitHub **Settings → Emails** 提供的 `noreply` 地址，提交记录会使用你在这里配置的邮箱。 [GitHub 提交邮箱说明](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
+
+```text
+git config user.name "你的署名"
+git config user.email "你的 GitHub 提交邮箱"
+```
+
+## 2 写之前先弄清要改哪一段
+
+OpenSpec 把一次打算做的改动放进一个目录。项目目前已有一份整体变更 `add-cross-media-creation-prototype`。如果你细化其中的导入、存储、特征与标签生产或召回，先从现有变更里找对应部分。每一轮可以集中写一个体验，例如「按快门后录音继续」。一个变更允许反复修订。
+
+```text
+openspec list --json
+openspec status --change add-cross-media-creation-prototype
+```
+
+`openspec list` 帮你确认正在讨论哪项变更。`openspec status` 展示提案、设计、规格和任务四类文档的状态。看到 `4/4 artifacts complete` 表示四类文档齐了。实现进度看 `tasks.md` 的复选框和对应验收结果。
+
+| 文件 | 回答的问题 | 看展拍照的例子 |
+|---|---|---|
+| [proposal.md](../openspec/changes/add-cross-media-creation-prototype/proposal.md) | 为什么做，这一轮涉及哪些能力 | 给孩子一个在取景时留住当下感想的入口。 |
+| [design.md](../openspec/changes/add-cross-media-creation-prototype/design.md) | 用户怎么走，系统怎么交接，遇到中断怎么继续 | 进入取景、授权、看到录音计时、按快门、说完、回听、收下。接着描述麦克风未授权或录音中断时可走的路径。 |
+| [灵感库规格](../openspec/changes/add-cross-media-creation-prototype/specs/inspiration-library/spec.md) | 什么输入会产生什么可观察的行为 | 说到一半按快门，确认页可以回听快门前后，最后在同一条灵感里看到图和声音。 |
+| [tasks.md](../openspec/changes/add-cross-media-creation-prototype/tasks.md) | 开发按什么顺序做，怎样认定某项完成 | 先定图和音的交接，再做取景与回放，最后让录音和照片一起入库。 |
+
+想法还在讨论时，可以先说「请探索看展拍照，查移动端录音依据，给我两种可操作的流程，写成一段供我们对齐」。方向明确后再说「请把选定的流程写进现有变更的设计、规格和任务」。使用支持相关 Skill 的 Agent 时，也可以调用 `openspec-explore` 或 `openspec-propose`。上面两条自然语言指令同样可以启动对应工作。
+
+确实有一个独立主题需要单独评审时，可以创建一个独立的变更。先请 Agent 用 `openspec list --json` 检查现有条目，然后将下面的示例名换成这次主题的英文短名，用小写字母和连字符组成。命令会创建目录和变更元数据，接着按 CLI 给出的文件顺序写。 [OpenSpec 官方说明](https://github.com/Fission-AI/OpenSpec)
+
+```text
+openspec new change refine-inspiration-import
+openspec status --change refine-inspiration-import
+```
+
+## 3 建一个自己的写作分支
+
+开始改文档前先运行 `git status --short --branch`。如果结果列出了 `M` 或 `??`，请先让 Agent 看看这些改动属于谁、这一轮要带走哪些。` M` 常表示尚未暂存的修改，`M ` 表示已暂存的修改，`??` 是 Git 尚未追踪的文件。你也可以用常规的 `git status` 查看解释更完整的版本。
+
+如果这轮是在重新克隆或已确认没有待处理改动的工作区开始，依次运行下面三条。`git pull --ff-only origin main` 只在本地 `main` 能直接快进时更新它。遇到分叉提示时，让 Agent 根据本地和远端的历史解释原因。 [Git pull 说明](https://git-scm.com/docs/git-pull) · [Git switch 说明](https://git-scm.com/docs/git-switch)
+
+```text
+git switch main
+git pull --ff-only origin main
+git switch -c docs/inspiration-import
+```
+
+确认方式是再运行 `git status --short --branch`，看第一行是否显示 `docs/inspiration-import`。已经建过这个分支时，用 `git switch docs/inspiration-import` 继续。多人各写一块时，分支名可以分别用 `docs/inspiration-storage`、`docs/inspiration-tags`、`docs/inspiration-recall`。同一份文件也能分工，双方提前说清各自要动哪一节，共用的字段和交接由相关作者一起看过再合并。
+
+## 4 把一个想法写成可审阅的 OpenSpec
+
+### 从实际操作开始
+
+把需求写成一次看得见的体验。下面是一段可以直接发给 Agent 的请求，主题是「看展拍照说一句」。
+
+> 孩子在展厅点「拍照说一句」，取景时显示正在录音。按快门后他还能把剩下的话说完。点「完成」后先确认照片和录音，再点「收下」。如果麦克风中断，已经拍的照片要能保留，他也能再补一句。请对照当前规格，查清技术依据，把这段体验写到合适的文件里，并标出还需在手机上确认的地方。
+
+先把孩子看到的界面、操作、反馈和恢复动作写清，再写模块之间交付的数据。这个项目的目标是一场能完整操作、能讲清价值的 Demo，可以按模块逐段打磨。现有的导入、存储、特征与标签生产、召回设计都从同一份真实素材和同一个使用故事出发。改动涉及下一个模块时，请在该处写清交付的数据和它怎样被使用。
+
+### 看 CLI 给的写作模板
+
+把 `proposal` 换成 `design`、`specs` 或 `tasks`，就能查看相应模板和依赖。写一个新变更时，先写提案，接着写设计和规格，最后拆任务。已有变更直接按本轮范围修订相关文档。 [OpenSpec 官方说明](https://github.com/Fission-AI/OpenSpec)
+
+```text
+openspec instructions proposal --change add-cross-media-creation-prototype --json
+openspec instructions design --change add-cross-media-creation-prototype --json
+openspec instructions specs --change add-cross-media-creation-prototype --json
+openspec instructions tasks --change add-cross-media-creation-prototype --json
+```
+
+### 按一个行为写一条需求
+
+下面是一段写法示例。`SHALL` 表示系统必须具备的行为。每条需求至少配一个可观察的场景，让别人知道在什么条件下应看到什么。`Requirement` 是三级标题，`Scenario` 是四级标题。
+
+```markdown
+## ADDED Requirements
+
+### Requirement: 拍照和口述作为同一条灵感保存
+
+系统 SHALL 在获准录音后支持边取景边录音。孩子确认保存时，照片和录音 SHALL 关联到同一条灵感。
+
+#### Scenario: 说到一半按快门
+
+- **WHEN** 孩子在录音期间按快门，接着说完并确认保存
+- **THEN** 打开保存的灵感可以看见照片，也可以回听快门前后的录音
+```
+
+这个项目的灵感库已经有相关需求。修改时先找到原来的那条，保留还有效的情境，再补本轮变化。`ADDED` 用于相对已归档规格新增的行为。如果另一个新变更要改已经归档到 `openspec/specs/` 的需求，用 `MODIFIED` 并带上完整的修订后需求和相关场景。让 Agent 根据 CLI 当前模板检查应选哪种操作。
+
+## 5 检查草稿并做一次本地提交
+
+### 检查 OpenSpec 和文件差异
+
+先运行严格校验。使用本项目现有变更时可原样运行下面的命令。使用其他变更时把命令中的名称换成实际名称。期望看到 `is valid`。还要读一遍实际内容，确认产品范围、体验细节、规格场景和任务能对应起来。
+
+```text
+openspec validate add-cross-media-creation-prototype --type change --strict --no-interactive
+git diff --check
+git status --short
+```
+
+看一份文件具体改了什么，可以用下面的命令。`-` 开头的行是旧稿中被移除的内容，`+` 开头的行是这次增加的内容。新文件可以从编辑器打开阅读全文。
+
+```text
+git diff -- openspec/changes/add-cross-media-creation-prototype/design.md
+```
+
+### 选要分享的文件
+
+`git add` 选定本次提交包含的文件。下面演示只提交设计和灵感库规格。若本轮还有需要分享的提案或任务，分别按实际文件路径添加。公共仓库的提交应当只包含适合公开的项目资料。提交前尤需查看文件清单以及内容，原始会议材料和个人信息放在本地工作资料里。
+
+```text
+git add -- openspec/changes/add-cross-media-creation-prototype/design.md
+git add -- openspec/changes/add-cross-media-creation-prototype/specs/inspiration-library/spec.md
+git diff --cached --name-only
+git diff --cached --check
+git diff --cached
+```
+
+`--cached` 看的就是下一次提交准备带走的版本。已经暂存又继续修改同一文件时，需再 `git add` 一次才会带上最新内容。确认这份清单和差异后做一次提交，最后一行用来确认提交号和说明。
+
+```text
+git commit -m "细化看展拍照和录音的规格"
+git log -1 --oneline
+```
+
+## 6 推送到 GitHub 并请同伴审阅
+
+### 第一次推送分支
+
+先用 `git branch --show-current` 确认分支名，用 `git remote -v` 确认远端归属。跟着示例时，第一次把这个分支推上去用下面的命令。`-u` 会记下本地分支和远端分支的对应关系。成功后会看到 `[new branch]` 或已推送的提交范围。刷新 GitHub 的分支列表，也能看到自己的分支。 [Git push 说明](https://git-scm.com/docs/git-push)
+
+```text
+git branch --show-current
+git push -u origin docs/inspiration-import
+```
+
+以后同一个已设置跟踪关系的分支，先修改、暂存、提交，再运行 `git push`。可以用 `git status --short --branch` 看它是否还比远端多几个提交。
+
+### 在网页开 PR
+
+1. 打开项目的 [Pull requests 页面](https://github.com/york-zhouuu/cross-media-creation-agent/pulls)，点 **New pull request**。刚推送后也可能出现 **Compare & pull request**。
+2. 检查 **base** 是 `main`，**compare** 是你的 `docs/inspiration-import`。确认网页显示的是你想交给同伴看的文件。
+3. 标题写清改动，例如「细化看展拍照和录音」。正文可以写成三小段，分别说明做了什么、运行过哪些检查、希望对方重点看哪个产品问题。
+4. 讨论中的文档可以开 **Draft pull request**。准备好审阅后转为正式 PR，把链接发给一起协作的人。 [GitHub 创建 PR 指南](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request)
+
+下面是 PR 正文的写法。
+
+> 这次把边拍边说细化到取景、录音状态、确认和中断恢复，并和灵感库任务对齐。OpenSpec 严格校验已通过。请重点看录音中断时先保留照片，再补录一句的流程是否顺手。
+
+### 收到意见以后
+
+在原来这个分支继续改、暂存、提交并推送，已有 PR 会更新。改完在 **Files changed** 栏读一遍差异，回复你怎么处理了意见。审阅完成后，由负责合并的协作者在 PR 页面使用合并按钮，页面会显示 **Merged**。想写下一个主题时，先让工作区处于可切换状态，再切回 `main` 用 `git pull --ff-only origin main` 同步。 [GitHub 创建及更新 PR 指南](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request)
+
+## 7 使用 Fork 协作
+
+没有项目仓库的推送权限时，也可以在 GitHub 页面点 **Fork**，得到你自己账号下的副本。克隆自己副本的 HTTPS 地址。此时 `origin` 指向你的副本，另用下面的命令把原仓库登记为 `upstream`。 [GitHub Fork 指南](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)
+
+```text
+git remote add upstream https://github.com/york-zhouuu/cross-media-creation-agent.git
+git remote -v
+```
+
+在新一轮协作前，可在清理好当前工作区后，从原项目的新版本开分支。下面的命令将原项目的引用取到本地，再从它的 `main` 开出自己的写作分支。完成提交后，仍然推送到自己的 `origin`。
+
+```text
+git fetch upstream
+git switch -c docs/inspiration-import upstream/main
+git push -u origin docs/inspiration-import
+```
+
+创建 PR 时点 **compare across forks**。**base repository** 选 `york-zhouuu/cross-media-creation-agent`，**base** 选 `main`。**head repository** 选你的副本，**compare** 选你的写作分支。先看差异再创建 PR。 [GitHub 从 Fork 创建 PR 指南](https://docs.github.com/en/pull-requests/how-tos/create-pull-requests/creating-a-pull-request-from-a-fork)
+
+## 8 写错了怎么恢复
+
+先看改动进行到哪一步，再选恢复动作。排查时可以先用前三条命令，分别看当前分支、待提交的内容和最近的提交。需要看编辑器改了什么时，加跑 `git diff`。
+
+```text
+git status --short --branch
+git diff --cached
+git log -5 --oneline
+```
+
+| 当前状态 | 适合的恢复方式 |
+|---|---|
+| **改了文件，还没提交** | 修正那几段，可先复制保留的文字。确认要回到已提交版本时，可以针对一个已跟踪的文件恢复。 |
+| **把文件误加到了暂存区** | 从暂存区移出去，保留编辑器里的工作。 |
+| **已经提交，尚未推送** | 改好后再提交一次，或者创建一条反向提交。 |
+| **已推送，PR 还没合并** | 在同一分支修正或 revert，再推送，PR 会更新。 |
+| **已合并进 `main`** | 从合并后的 PR 发起 Revert，或从最新 `main` 开一个恢复分支，提交反向改动并走 PR。 |
+
+### 取消暂存或恢复一个文件
+
+误把 `design.md` 放进下一次提交时，运行这一条。它把这份文件移出暂存区，工作区里的文字仍在。用 `git status --short` 或 `git diff` 可以随后确认。 [Git restore 说明](https://git-scm.com/docs/git-restore)
+
+```text
+git restore --staged -- openspec/changes/add-cross-media-creation-prototype/design.md
+```
+
+如果想把**该文件在工作区里的改动全部舍弃**，先查看 `git diff`，保存你想保留的段落，再对已经取消暂存的文件运行下条命令。它用最近一次提交里的该文件覆盖当前编辑内容。对 `??` 的新文件，可以在编辑器里自行挪到备份位置。 [Git restore 说明](https://git-scm.com/docs/git-restore)
+
+```text
+git restore --source=HEAD --worktree -- openspec/changes/add-cross-media-creation-prototype/design.md
+```
+
+### 撤销一个已经完成的提交
+
+`git revert` 新建一个提交，把指定提交引入的改动反向应用。原提交和恢复记录都在历史里。先保存手头工作，确认工作区干净，再用 `git log` 和 `git show` 核对你要撤销的提交。把下方示例 `abc1234` 换成实际查到的**普通提交**的编号。只想修正提交中的一小处时，直接编辑并做一条修正提交即可。 [Git revert 说明](https://git-scm.com/docs/git-revert)
+
+```text
+git log -5 --oneline
+git show abc1234
+git revert --no-edit abc1234
+git log -2 --oneline
+```
+
+如果碰到冲突，`git status` 会列出具体文件。想继续时，请 Agent 先展示两边的内容，保留仍然有效的文字，解决后 `git add` 对应文件，再 `git revert --continue`。决定退出这次恢复时，使用 `git revert --abort`。分支已经在 GitHub 时，恢复提交也要 `git push` 才会同步。 [Git revert 冲突处理](https://git-scm.com/docs/git-revert)
+
+### 恢复已经合并到主分支的改动
+
+到 GitHub 打开已合并的原 PR。若页面提供 **Revert** 且你有仓库写权限，点它创建一条新的恢复 PR，先看差异再合并。若按钮不可用、发生冲突，或历史里有合并提交，请 Agent 从最新 `main` 开恢复分支，先定位 PR、目标提交和后来重叠的文字，再按实际情况做反向提交。这样其他协作者也能审阅这次恢复。 [GitHub 回滚 PR 指南](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/reverting-a-pull-request)
+
+## 9 常见卡点
+
+| 遇到的情况 | 先做什么 |
+|---|---|
+| `openspec` 找不到 | 运行 `node --version` 和 `npm --version`，按第 1 节安装对应 CLI，重开终端。 |
+| `not a git repository` | 在 Agent 里重新打开包含 `AGENTS.md` 和 `openspec/` 的那个克隆目录，再跑 `git status`。 |
+| `Permission denied` 或推送返回 `403` | 查看 `git remote -v` 和 `gh auth status --hostname github.com`，对照登录账号、远端和协作者邀请。通过 Fork 协作时，推送目标是你自己的副本。 |
+| `non-fast-forward` | 用 `git fetch origin` 更新远端信息，再让 Agent 检查本地和远端各有哪些提交。和同伴共用分支时，先把对方的改动一起纳入处理。 |
+| OpenSpec 报规格错误 | 先看报告指到哪个文件，检查 `Requirement`、`Scenario` 标题级别和每条需求的场景。修好后重跑严格校验。 |
+| 分支切换被本地改动挡住 | 先保留编辑中的工作，用 `git status` 和 `git diff` 看是哪些文件，再决定将它们提交到合适的工作分支或继续编辑。 |
+| 解决冲突时不知道哪些话应该保留 | 让 Agent 展示本地和对方两版、各自想表达的规则，以及建议合成的文字。核对后再继续提交。 |
+
+## 10 把这次协作交给下一位
+
+每一轮可以用下面的简短消息结束。它让同伴能马上找到你写的内容和需要决定的地方。
+
+> 我在 `docs/inspiration-import` 细化了拍照说一句，更新了设计和灵感库规格。OpenSpec 严格校验通过。PR 链接在这里。请重点看录音中断后保留照片、补录一句的交互。下一轮可以继续写相册截图怎么保留出处。
